@@ -1,0 +1,1 @@
+export const verifyKey="-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEADnMyyiUzhV5Yj/nJZVKyK2gp+U08FIepI5GQLzN3nS4=\n-----END PUBLIC KEY-----\n";

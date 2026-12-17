@@ -1,0 +1,43 @@
+[data-kind=strength]{--mark:#e65330}
+[data-kind=plyo]{--mark:#8652de}
+[data-kind=technique]{--mark:#008a80}
+[data-kind=mobility]{--mark:#478315}
+[data-kind=game]{--mark:#c88600}
+[data-kind=mixed]{--mark:#777c88}
+[data-kind=test]{--mark:var(--brand)}
+i[data-kind],.legend i {display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;border:2px solid var(--mark,currentColor);background:var(--mark,currentColor);margin-right:6px}
+i[data-plan=true],.legend i[data-plan=true]{background:transparent}
+.calendar .week-strip{margin:0;padding:0;border:0;row-gap:2px}
+.calendar{margin-bottom:20px;min-width:0}
+.cal-nav,.build-tools,.date-chips,.legend,.marks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-nav,.build-tools{justify-content:space-between}
+.cal-nav button{background:none;border:0;min-height:42px;min-width:40px;font-size:14px;font-weight:600;display:grid;place-items:center}
+.cal-nav button::first-letter{text-transform:uppercase}
+.calendar .week-day{min-height:46px;gap:5px;padding:6px 0 2px;align-items:center}
+.week-day[data-out=true]{color:var(--text-muted)}
+.dow{text-align:center;font-size:12px;color:var(--text-secondary)}
+.marks{gap:2px;justify-content:center}
+.marks i[data-kind]{margin:0;width:7px;height:7px}
+.legend{margin:10px 0 8px;font-size:12px;color:var(--text-secondary)}
+.day-log article{border-bottom:1px solid var(--border);padding-block:10px;overflow-wrap:anywhere;white-space:pre-line}
+.day-log button,.build-tools button{min-height:44px}
+.planner-form,.builder-ex,.prescription,.prescription label{display:grid;gap:14px;min-width:0}
+.planner-form .section-title{margin:0}
+.planner-form input,.planner-form select{min-width:0;width:100%;padding:10px;border:1px solid var(--border);background:var(--surface);min-height:44px;color:var(--ink)}
+.planner-form .split-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.planner-form .field{min-width:0;grid-template-columns:minmax(0,1fr)}
+.prescription{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;font-size:12px}
+.prescription label{gap:6px}
+.builder-ex{border-top:1px solid var(--border);padding-top:12px}
+.date-chips button{color:var(--brand);background:var(--selected);border:0;font-size:13px;padding:10px}
+.plan-title,.training-plan-tab,.training-exercise-content,.training-summary h2{overflow-wrap:anywhere;min-width:0}
+@media(max-width:600px){.calendar{margin:0}.today-grid .calendar{margin-top:-14px}}
+.reports {max-width:680px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.reports .split-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.reports .field,.reports input,.reports select{min-width:0;grid-template-columns:minmax(0,1fr)}
+.reports article{overflow-wrap:anywhere;line-height:1.55}
+.reports article h2{margin:8px 0}
+.report-ex{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.report-ex p{display:flex;justify-content:space-between;font-size:14px}
+.report-note{margin-top:12px;white-space:pre-line}
+.reports-link{margin:6px 0 0 auto;min-height:32px;display:flex}

@@ -1,0 +1,26 @@
+.clip-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.add-clip{position:relative;display:grid;place-items:center;min-height:48px;color:var(--brand);background:var(--selected);border:1px dashed var(--brand);border-radius:8px;cursor:pointer;font-weight:600}
+.add-clip:focus-within{outline:2px solid var(--brand)}
+.add-clip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.clip-head,.transport,.clip-options,.phase-buttons{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px}
+.clip-head b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip-view{position:relative;overflow:hidden;border-radius:10px;background:#111;line-height:0}
+.clip-view video{display:block;width:100%;max-height:min(42vh,410px);object-fit:contain}
+.clip-view output{position:absolute;top:8px;left:8px;background:#10131ade;color:white;padding:7px;border-radius:5px;font-size:12px;line-height:1}
+.scrub{position:relative;display:grid;align-items:center}
+.scrub input{width:100%;margin:0;accent-color:var(--brand);height:34px}
+.scrub i{position:absolute;top:1px;width:2px;height:7px;background:var(--brand);pointer-events:none}
+.transport>*,.clip-options button,.phase-buttons button:first-child{min-width:0;min-height:44px;background:var(--surface-muted);border:0;flex:1;padding:3px;font-size:13px}
+.transport button:nth-child(2),.phase-buttons button:first-child{color:white;background:var(--brand)}
+.clip-options button[aria-pressed=true]{color:var(--brand);background:var(--selected)}
+.phase-buttons>div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);text-align:center}
+.phase-buttons>div:last-child{flex:1.55}
+.phase-buttons small,.phase-buttons .text-button{display:grid;place-items:center;min-height:38px;font-size:13px}
+.flight-readout{font-size:14px;color:var(--brand);font-weight:600}
+.measure-form{grid-template-columns:minmax(0,1fr)}
+@media(max-width:365px){.measure-form.panel{padding-inline:10px}.phase-buttons button:first-child,.clip-options button{font-size:12px}}
+media-controller.clip-view {width:100%;display:block;--media-primary-color:white;--media-range-bar-color:var(--brand);--media-control-background:#10131acc}
+media-controller.clip-view:fullscreen video{max-height:100vh;height:100vh}
+.clip-view media-control-bar{width:100%}
+.clip-view output{pointer-events:none}
+.clip-view video{cursor:crosshair}

@@ -1,0 +1,8 @@
+.env*
+.superpowers/
+supabase/
+docs/
+dist/
+node_modules/
+**/*.test.ts
+**/*.pem
