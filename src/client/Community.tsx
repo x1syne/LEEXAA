@@ -49,7 +49,8 @@ export function Community({data,planner,demo,openPlan,source}:{data:AppData,plan
   const [period,range]=useState(30);
   const [method,measure]=useState<JumpMethod>('reach');
   const [type,jump]=useState<JumpType>('approach');
-  const [examples,showExamples]=useState(demo);
+  const [samples]=useState(examplesFeed);
+  const [examples,showExamples]=useState(()=>localStorage.getItem('lj-club-examples')!=='off');
   const [file,attach]=useState<File|null>(null);
   const [preview,url]=useState('');
   const [pending,confirm]=useState('');
@@ -65,7 +66,7 @@ export function Community({data,planner,demo,openPlan,source}:{data:AppData,plan
     return ()=>URL.revokeObjectURL(link);
   },[file]);
   async function request(path:string,method='GET',body?:unknown){
-    if(guest){if(path==='/feed')return examplesFeed();throw Error('Для публикации открой приложение в Telegram')}
+    if(guest){if(path==='/feed')return samples;throw Error('Для публикации открой приложение в Telegram')}
     const multi=body instanceof FormData;
     const r=await fetch(base+path,{method,headers:body&&!multi?{'Content-Type':'application/json'}:undefined,body:multi?body:JSON.stringify(body)});
     const result=await r.json().catch(()=>null);
@@ -74,7 +75,16 @@ export function Community({data,planner,demo,openPlan,source}:{data:AppData,plan
   }
   useEffect(()=>{
     let live=true;
-    request('/feed').then(value=>{if(live){update(value);fail('')}}).catch(e=>{if(live)fail(e.message)});
+    request('/feed').then((value:ClubData)=>{
+      if(!live)return;
+      // The local dev API and guest feed already include the sample profiles.
+      update(demo ? value : {
+        ...value,
+        members:[...value.members,...samples.members],
+        posts:[...value.posts,...samples.posts]
+      });
+      fail('');
+    }).catch(e=>{if(live)fail(e.message)});
     return ()=>{live=false};
   },[refetch]);
   async function mutate(path:string,method:string,body?:unknown,after?:()=>void){
@@ -185,7 +195,7 @@ export function Community({data,planner,demo,openPlan,source}:{data:AppData,plan
     <div className="club-tabs">{tabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>go(t)}>{t}</button>)}</div>
     {options&&<div className="feed-options">
       <select aria-label="Фильтр ленты" value={feed} onChange={e=>{filter(e.target.value);go('Лента')}}><option value="">Все записи</option>{Object.entries(labels).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select>
-      {demo&&<label className="example-switch"><input type="checkbox" checked={examples} onChange={e=>{showExamples(e.target.checked);visit('')}}/>Показывать примеры участников</label>}
+      <label className="example-switch"><input type="checkbox" checked={examples} onChange={e=>{showExamples(e.target.checked);localStorage.setItem('lj-club-examples',e.target.checked?'on':'off');visit('')}}/>Показывать примеры участников</label>
     </div>}
     {error&&<p role="alert" className="error">{error}</p>}
     {notice&&<p role="status" className="success">{notice}</p>}
