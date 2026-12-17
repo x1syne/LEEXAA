@@ -123,8 +123,8 @@ export function App() {
     {menu ? <button className="menu-backdrop" onClick={() => setMenu(false)} aria-label="Закрыть навигацию" /> : null}
     <div className="workspace">
       <header className="mobile-header"><button className="icon-button" onClick={() => setMenu(true)} aria-label="Открыть меню"><Menu size={21} /></button><span className="mobile-title">Lyokha Jump</span><button className="icon-button account-link" onClick={() => navigate('profile')} aria-label="Профиль"><span className="account-letter">{data.profile.displayName.slice(0, 1)}</span></button></header>
-      {deviceKey.current&&page!=='club'&&<div className="demo-notice">Дневник хранится на этом устройстве</div>}
-      {demo ? <div className="demo-notice">{page==='club'?(import.meta.env.PROD?'Демо · Для публикаций открой клуб через Telegram':'Демо · Публикации видны участникам клуба'):'Демо · Личный дневник в этом браузере'}</div> : null}
+      {deviceKey.current&&page!=='club'&&page!=='ai'&&<div className="demo-notice">Дневник хранится на этом устройстве</div>}
+      {demo&&page!=='ai' ? <div className="demo-notice">{page==='club'?(import.meta.env.PROD?'Демо · Для публикаций открой клуб через Telegram':'Демо · Публикации видны участникам клуба'):'Демо · Личный дневник в этом браузере'}</div> : null}
       <main className="page-content" id="main-content">
         {page === 'today' ? <Today planner={planner} data={diary} onNavigate={navigate} /> : null}
         {page==='reports' && <Reports planner={planner} data={diary} back={()=>navigate('today')} open={id=>{planner.select(id);navigate('plan')}}/>}

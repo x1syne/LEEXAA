@@ -1,5 +1,7 @@
 import type {Clip} from './ClipEditor';
-import {lazy,Suspense} from 'react';
+import './chat.css';
+import {ArrowUp,RotateCcw} from 'lucide-react';
+import {lazy,Suspense,useRef,useEffect} from 'react';
 import {videoStore} from './videoStore';
 import {Calendar} from './Calendar';
 import type {Planner} from './planner';
@@ -143,26 +145,63 @@ export function ProfileScreen({ profile, onSave, onAdmin, onLogout }: { profile:
   return <><header className="page-header"><div><h1>Профиль</h1></div></header><form className="panel stack profile-form" onSubmit={submit} onChange={() => setSaved(false)}><label className="field">Имя<input required maxLength={80} value={draft.displayName} onChange={event => setDraft({ ...draft, displayName: event.target.value })} /></label><label className="field">Касание стоя, см<input type="number" min="1" max="500" step="0.1" value={draft.standingReachCm ?? ''} onChange={event => numeric('standingReachCm', event.target.value)} /></label><div className="split-fields"><label className="field">Стартовое касание, см<input type="number" min="1" max="500" step="0.1" value={draft.baselineTouchCm ?? ''} onChange={event => numeric('baselineTouchCm', event.target.value)} /></label><label className="field">Цель по касанию, см<input type="number" min="1" max="500" step="0.1" value={draft.targetTouchCm ?? ''} onChange={event => numeric('targetTouchCm', event.target.value)} /></label></div><p className="muted small">Цель относится к касанию с разбега. Стартовое значение — начало этого пути к цели</p><label className="field">Часовой пояс<input required value={draft.timezone} onChange={event => setDraft({ ...draft, timezone: event.target.value })} placeholder="Europe/Moscow" /></label>{error ? <p role="alert" className="error">{error}</p> : null}{saved ? <p className="success" role="status">Профиль сохранён</p> : null}<button className="button" disabled={saving}>{saving ? 'Сохраняем…' : 'Сохранить'}</button></form><div className="profile-actions">{profile.role === 'admin' ? <button className="button secondary" onClick={onAdmin}>Управление приложением</button> : null}<button className="button quiet" onClick={() => void onLogout().catch(failure => setError(failure.message))}>Выйти</button></div></>;
 }
 
-export function AIScreen({ data }: { data: AppData }) {
-  const running = data.attempts.filter(a => a.jumpType === 'approach' && a.method === 'reach').sort(byTime);
-  const recent = running.slice(-2);
-  const best = running.reduce((value, a) => Math.max(value, a.heightCm), 0);
-  const questions = [
-    ['Какой мой лучший прыжок с разбега?', running.length ? `${number(best)} см по разнице касаний.` : 'Пока нет замеров с разбега по касанию.'],
-    ['Как изменился результат?', recent.length === 2
-      ? recent.map(a => `${formatDate(a.occurredAt, data.profile.timezone)} — ${number(a.heightCm)} см`).join(' · ') + '. Последние два прыжка с разбега по касанию.'
-      : 'Для сравнения нужны два замера с разбега по касанию.'],
-    ['Сколько тренировок я завершил?', `За всё время — ${data.workouts.length}.`],
+type ChatTurn={question:string;answer:string;chart?:boolean};
+
+export function AIScreen({data}:{data:AppData}){
+  const jumps=data.attempts.filter(a=>a.jumpType==='approach'&&a.method==='reach').sort(byTime);
+  const recent=jumps.slice(-5);
+  const best=jumps.reduce((v,j)=>Math.max(v,j.heightCm),0);
+  const sample=recent.length<2;
+  const values=sample?[64,67,66,69,72]:recent.map(j=>j.heightCm);
+  const delta=Number((values.at(-1)!-values[0]).toFixed(1));
+  const low=Math.min(...values),range=Math.max(...values)-low;
+  const points=values.map((v,i)=>[15+i*250/(values.length-1),range?62-43*(v-low)/range:40]);
+  const path=points.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' ');
+  const initial:ChatTurn={
+    question:'Как изменился мой прыжок с разбега?',
+    answer:(sample?'Пример разбора. ':'')+'За '+values.length+' '+(values.length===5?'замеров':'замера')+' высота '+(delta===0?'осталась на уровне '+number(values[0])+' см.':(delta>0?'выросла':'снизилась')+' с '+number(values[0])+' до '+number(values.at(-1)!)+' см.'),
+    chart:true
+  };
+  const prompts=[
+    {label:'Мой рекорд',question:'Какой мой лучший прыжок с разбега?',answer:jumps.length?number(best)+' см по разнице касаний.':'В дневнике пока нет прыжков с разбега по касанию.'},
+    {label:'Тренировки',question:'Сколько тренировок я завершил?',answer:'Завершено тренировок за всё время — '+data.workouts.length+'.'},
+    {label:'Динамика',question:'Сравни последние два замера',answer:sample?'Для сравнения добавь два замера с разбега по касанию.':recent.slice(-2).map(j=>formatDate(j.occurredAt,data.profile.timezone)+' — '+number(j.heightCm)+' см').join(' · ')}
   ];
-  return <>
-    <header className="page-header"><h1>Мой AI</h1></header>
-    <section className="diary-answers">
-      <h2>По записям дневника</h2>
-      {questions.map(([question, answer]) => <details key={question}>
-        <summary>{question}<ChevronRight size={18} aria-hidden="true" /></summary>
-        <p>{answer}</p>
-      </details>)}
-      <p className="muted small">{data.aiAvailable ? 'Свободный чат пока недоступен' : 'Ассистент ещё не подключён'}</p>
-    </section>
-  </>;
+  const [turns,setTurns]=useState<ChatTurn[]>([]);
+  const [draft,setDraft]=useState('');
+  const log=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(log.current)log.current.scrollTop=turns.length?log.current.scrollHeight:0},[turns]);
+  function send(turn:ChatTurn){
+    setTurns(prev=>[...prev,turn]);
+    setDraft('');
+  }
+  return <section className="jump-chat" aria-label="Чат с ассистентом">
+    <header><h1>Мой AI</h1><span>Демо</span>
+      <button aria-label="Начать заново" title="Начать заново" disabled={!turns.length&&!draft} onClick={()=>{setTurns([]);setDraft('')}}><RotateCcw size={18}/></button>
+    </header>
+    <div className="chat-log" ref={log} role="log" aria-label="Переписка">
+      {[initial,...turns].map((turn,i)=><article key={i}>
+        <p className="chat-question">{turn.question}</p>
+        <div className="chat-sign"><i aria-hidden="true"/>Lyokha AI</div>
+        <p>{turn.answer}</p>
+        {turn.chart&&<figure>
+          <figcaption>{sample?'Пример':'С разбега'} · по касанию</figcaption>
+          <div className="chat-score">{number(values.at(-1)!)} см <small>{delta>0?'+':''}{number(delta)} см</small></div>
+          <svg preserveAspectRatio="none" viewBox="0 0 280 78" role="img" aria-label={'Высота в сантиметрах — '+values.join(', ')}>
+            <defs><linearGradient id="jump-fill" x2="0" y2="100%"><stop stopColor="currentColor" stopOpacity=".19"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
+            <path d="M15 20H265M15 41H265M15 62H265" stroke="currentColor" strokeOpacity=".15" strokeDasharray="3 4"/>
+            <path d={path+' V78 H15 Z'} fill="url(#jump-fill)"/>
+            <path d={path} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+            {points.map(([x,y],k)=><circle key={k} cx={x} cy={y} r={k===points.length-1?5:3.5} fill="currentColor" stroke="var(--surface)" strokeWidth="1.5"/>)}
+          </svg>
+          <footer><span>Первый замер</span><span>Последний</span></footer>
+        </figure>}
+      </article>)}
+    </div>
+    <div className="chat-shortcuts">{prompts.map(p=><button key={p.label} onClick={()=>send(p)}>{p.label}</button>)}</div>
+    <form onSubmit={e=>{e.preventDefault();if(draft.trim())send({question:draft.trim(),answer:'Это демо чата. Пока могу показать рекорд, динамику и число тренировок по кнопкам ниже.'})}}>
+      <input aria-label="Сообщение" placeholder="Спроси про свой прыжок…" value={draft} maxLength={500} onChange={e=>setDraft(e.target.value)}/>
+      <button aria-label="Отправить" disabled={!draft.trim()}><ArrowUp size={21}/></button>
+    </form>
+  </section>
 }
